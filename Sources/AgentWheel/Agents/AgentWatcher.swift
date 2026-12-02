@@ -66,6 +66,8 @@ final class AgentWatcher {
     }
 
     static let appBundleID = "dev.herdr.app"
+    /// False in a demo: jumping to an agent then leaves the real Herdr app where it is.
+    static var bringsHerdrForward = true
     /// How long any one `hc` or `herdr-app` call may take before it is given up on.
     static let timeout: TimeInterval = 4
     /// An answer is waited for far longer than a look, because herdr-core holds it back on
@@ -584,6 +586,8 @@ final class AgentWatcher {
             } else {
                 Log.write("agents: no herdr-app command, so Herdr opens without picking the agent")
             }
+            // A demo asks its made-up Herdr app to show the agent, and leaves the real one alone.
+            guard Self.bringsHerdrForward else { return }
             // Bring the Herdr window forward. Going through Launch Services works even though
             // MouseHerdr itself is a background app; a plain activate() request gets ignored.
             DispatchQueue.main.async {
