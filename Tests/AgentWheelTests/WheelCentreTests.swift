@@ -327,12 +327,12 @@ final class WheelCentreTests: XCTestCase {
     }
 
     func testTheVersionCanBeSaidInWords() {
-        XCTAssertEqual(AppVersion.sentence(number: "1.0.37", commit: nil, branch: nil), "MouseHerdr 1.0.37")
+        XCTAssertEqual(AppVersion.sentence(number: "1.0.37", commit: nil, branch: nil), "AgentWheel 1.0.37")
         XCTAssertEqual(AppVersion.sentence(number: "1.0", commit: "c48b7e7", branch: "main"),
-                       "MouseHerdr 1.0, built from commit c48b7e7 on main")
+                       "AgentWheel 1.0, built from commit c48b7e7 on main")
         XCTAssertEqual(AppVersion.sentence(number: "1.0", commit: "c48b7e7+", branch: "feature/wheel"),
-                       "MouseHerdr 1.0, built from commit c48b7e7 on feature/wheel, with changes that were not committed")
-        XCTAssertEqual(AppVersion.sentence(number: "1.0", commit: "c48b7e7", branch: nil), "MouseHerdr 1.0, built from commit c48b7e7")
-        XCTAssertEqual(AppVersion.sentence(number: nil, commit: nil, branch: "main"), "MouseHerdr of an unknown version")
+                       "AgentWheel 1.0, built from commit c48b7e7 on feature/wheel, with changes that were not committed")
+        XCTAssertEqual(AppVersion.sentence(number: "1.0", commit: "c48b7e7", branch: nil), "AgentWheel 1.0, built from commit c48b7e7")
+        XCTAssertEqual(AppVersion.sentence(number: nil, commit: nil, branch: "main"), "AgentWheel of an unknown version")
     }
 }

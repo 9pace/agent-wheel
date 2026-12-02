@@ -300,12 +300,25 @@ final class AgentWatcher {
         case gaveUp
     }
 
+    /// Paths from the config file for `hc` and `herdr-app`, by name. Looks run on other threads, so it is locked.
+    static var paths: [String: String] {
+        get { pathsLock.lock(); defer { pathsLock.unlock() }; return chosenPaths }
+        set { pathsLock.lock(); chosenPaths = newValue; pathsLock.unlock() }
+    }
+    private static var chosenPaths: [String: String] = [:]
+    private static let pathsLock = NSLock()
+
     static func tool(_ name: String) -> String? {
         // Developer aid: MOUSEHERDR_HC / MOUSEHERDR_HERDR_APP name the exact file to use
         // (or one that doesn't exist), to try out the "not installed" and "not running" cases.
         let key = "MOUSEHERDR_" + name.uppercased().replacingOccurrences(of: "-", with: "_")
         if let forced = ProcessInfo.processInfo.environment[key] {
             return FileManager.default.isExecutableFile(atPath: forced) ? forced : nil
+        }
+        // Where the config file says it is, for a setup that keeps it somewhere else.
+        if let chosen = paths[name] {
+            let path = (chosen as NSString).expandingTildeInPath
+            return FileManager.default.isExecutableFile(atPath: path) ? path : nil
         }
         let home = NSHomeDirectory()
         for dir in ["\(home)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(home)/.cargo/bin"] {

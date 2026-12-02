@@ -12,7 +12,7 @@ enum Log {
     private static let standard: URL = {
         let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Logs")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let u = dir.appendingPathComponent("MouseHerdr.log")
+        let u = dir.appendingPathComponent("AgentWheel.log")
         if let size = (try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? Int, size > 1_000_000 {
             try? FileManager.default.removeItem(at: u)
         }
@@ -47,9 +47,9 @@ enum AppVersion {
     /// "1.0.37" for a release. A build made from a checkout has the VERSION file's "1.0".
     static let number = string("CFBundleShortVersionString")
     /// The commit the build was made from, with a "+" when files had been changed since.
-    static let commit = string("MouseHerdrCommit")
+    static let commit = string("AgentWheelCommit")
     /// The branch it was made from, when there was one.
-    static let branch = string("MouseHerdrBranch")
+    static let branch = string("AgentWheelBranch")
 
     private static func string(_ key: String) -> String? {
         let value = Bundle.main.object(forInfoDictionaryKey: key) as? String
@@ -66,7 +66,7 @@ enum AppVersion {
     /// The same in words, for the tooltip and for `--version`.
     static func sentence(number: String? = AppVersion.number, commit: String? = AppVersion.commit,
                          branch: String? = AppVersion.branch) -> String {
-        var text = "MouseHerdr \(number ?? "of an unknown version")"
+        var text = "AgentWheel \(number ?? "of an unknown version")"
         guard let commit else { return text }
         let changed = commit.hasSuffix("+")
         text += ", built from commit \(changed ? String(commit.dropLast()) : commit)"
