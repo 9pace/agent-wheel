@@ -108,3 +108,34 @@ final class ConfigTests: XCTestCase {
         XCTAssertNil(AgentWatcher.tool("hc"))
     }
 }
+
+final class SetupTests: XCTestCase {
+    func testAKeyPressBecomesAShortcutByName() {
+        XCTAssertEqual(Setup.trigger(keyCode: kVK_Space, flags: [.control, .option]),
+                       Trigger(key: "space", modifiers: ["control", "option"]))
+        XCTAssertEqual(Setup.trigger(keyCode: kVK_F19, flags: []), Trigger(key: "f19"))
+        XCTAssertNil(Setup.trigger(keyCode: 0x7F_FF, flags: []), "a key with no name here can't be written down")
+    }
+
+    func testAPressThatCanBeUsedIsSavedOnceAndOneThatCannotSaysWhy() {
+        let setup = Setup()
+        var saved: [Config] = []
+        setup.save = { saved.append($0); setup.config = $0 }
+        setup.recording = true
+        setup.add(Trigger(key: "k"))
+        XCTAssertTrue(saved.isEmpty)
+        XCTAssertTrue(setup.recording, "still waiting for a press that can be used")
+        XCTAssertNotNil(setup.refused)
+
+        setup.add(Trigger(mouseButton: 5))
+        XCTAssertEqual(saved.last?.triggers, [Trigger(mouseButton: 5)])
+        XCTAssertFalse(setup.recording)
+        XCTAssertNil(setup.refused)
+
+        setup.add(Trigger(mouseButton: 5))
+        XCTAssertEqual(saved.count, 1, "the same button twice is one trigger")
+
+        setup.remove(Trigger(mouseButton: 5))
+        XCTAssertEqual(saved.last?.triggers, [])
+    }
+}

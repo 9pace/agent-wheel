@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import SwiftUI
 
 @main
 enum Main {
@@ -8,6 +9,11 @@ enum Main {
     static func main() {
         if CommandLine.arguments.contains("--version") {
             print(AppVersion.sentence())
+            return
+        }
+        // Developer aid: draw the setup panel to a PNG, with made-up choices, without showing it.
+        if let i = CommandLine.arguments.firstIndex(of: "--snapshot-setup"), i + 1 < CommandLine.arguments.count {
+            MainActor.assumeIsolated { App.snapshotSetup(to: CommandLine.arguments[i + 1]) }
             return
         }
         let application = NSApplication.shared
@@ -21,9 +27,11 @@ final class App: NSObject, NSApplicationDelegate {
     private let hotKeys = HotKeys()
     private let tap = MouseButtonTap()
     private lazy var wheel = WheelController(hotKeys: hotKeys)
-    private(set) var config = Config()
+    private let setup = Setup()
+    private lazy var panel = SetupPanel(setup: setup)
+    private(set) var config = Config() { didSet { setup.config = config } }
     /// What is wrong with the saved choices or the triggers right now, in words. Empty when all is well.
-    private(set) var problems: [String] = []
+    private(set) var problems: [String] = [] { didSet { setup.problems = problems } }
     private var registered: [UInt32] = []
     private var permissionTimer: Timer?
     private var watcher: DispatchSourceFileSystemObject?
@@ -33,15 +41,57 @@ final class App: NSObject, NSApplicationDelegate {
         if let id = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: {
                $0.processIdentifier != ProcessInfo.processInfo.processIdentifier && !$0.isTerminated }) {
+            // Opened again while it runs: the copy that is running shows its setup panel.
+            DistributedNotificationCenter.default().postNotificationName(App.showSetup, object: nil, userInfo: nil, deliverImmediately: true)
             NSApp.terminate(nil)
             return
+        }
+        DistributedNotificationCenter.default().addObserver(forName: App.showSetup, object: nil, queue: .main) { [weak self] _ in
+            self?.panel.show()
         }
         Log.write("---- \(AppVersion.sentence()) started ----")
         NSApp.setActivationPolicy(.accessory)
         wheel.start()
         tap.onPress = { [weak self] _ in self?.wheel.toggle() }
+        setup.save = { [weak self] next in
+            do { try next.save() } catch { Log.write("config save failed: \(error)") }
+            self?.reload()
+        }
         reload()
         watchConfig()
+        // Nothing opens the wheel yet, or something is in the way: say so where it can be seen.
+        if config.triggers.isEmpty || !problems.isEmpty { panel.show() }
+    }
+
+    static let showSetup = Notification.Name("AgentWheel.showSetup")
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panel.show()
+        return true
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    @MainActor
+    static func snapshotSetup(to path: String) {
+        let setup = Setup()
+        setup.config.triggers = [Trigger(mouseButton: 4), Trigger(mouseButton: 5), Trigger(key: "space", modifiers: ["control", "option"])]
+        setup.herdr = .running(agents: 18)
+        if CommandLine.arguments.contains("--needs-setup") {
+            setup.config.triggers = []
+            setup.problems = ["no trigger is set, so nothing opens the wheel yet"]
+            setup.herdr = .notRunning
+        } else if CommandLine.arguments.contains("--needs-permission") {
+            setup.problems = [App.needsAccessibility]
+        } else if CommandLine.arguments.contains("--recording") {
+            setup.recording = true
+            setup.refused = "That can't be used: \(Trigger.Problem.needsModifier("k").words)."
+        }
+        let view = SetupView(setup: setup).background(Color(white: 0.16)).environment(\.colorScheme, .dark)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        guard let image = renderer.cgImage else { return }
+        try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
 
     func applicationWillTerminate(_ note: Notification) { wheel.shutdown() }
