@@ -11,6 +11,11 @@ enum Main {
             print(AppVersion.sentence())
             return
         }
+        // Developer aid: draw the app's icon to a PNG.
+        if let i = CommandLine.arguments.firstIndex(of: "--icon"), i + 1 < CommandLine.arguments.count {
+            MainActor.assumeIsolated { IconView.write(to: CommandLine.arguments[i + 1]) }
+            return
+        }
         // Developer aid: draw the setup panel to a PNG, with made-up choices, without showing it.
         if let i = CommandLine.arguments.firstIndex(of: "--snapshot-setup"), i + 1 < CommandLine.arguments.count {
             MainActor.assumeIsolated { App.snapshotSetup(to: CommandLine.arguments[i + 1]) }

@@ -55,4 +55,4 @@ SIGNING=adhoc ./install.sh --build
 .build/debug/AgentWheel --snapshot-setup /tmp/setup.png
 ```
 
-`SIGNING=adhoc ./install.sh --build` makes `dist/AgentWheel.app` without touching a keychain. `--snapshot-setup` draws the setup panel to a picture without showing it.
+`SIGNING=adhoc ./install.sh --build` makes `dist/AgentWheel.app` without touching a keychain. `--snapshot-setup` draws the setup panel to a picture without showing it. The icon is drawn in `Icon.swift`; `.build/debug/AgentWheel --icon Resources/AppIcon.png` makes the picture again.
