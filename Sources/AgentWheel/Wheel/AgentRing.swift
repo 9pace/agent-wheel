@@ -43,6 +43,8 @@ final class AgentRing {
     }
 
     var isOpen: Bool { timer != nil }
+    /// The middle of the wheel, in screen points with the top left of the main screen at 0, 0.
+    var centrePoint: CGPoint { centre }
 
     /// The side of the see-through window the wheel is drawn in, centred on the wheel. It has to
     /// reach past the widest thing beside the biggest wheel (a bubble with a choice's explanation

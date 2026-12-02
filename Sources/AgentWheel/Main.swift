@@ -16,11 +16,15 @@ enum Main {
             MainActor.assumeIsolated { DevFlags.snapshotRing(to: CommandLine.arguments[i + 1], args: CommandLine.arguments) }
             return
         }
-        // Developer aid: draw the frames of the README's GIF, with made-up agents.
-        if let i = CommandLine.arguments.firstIndex(of: "--demo-frames"), i + 1 < CommandLine.arguments.count {
-            MainActor.assumeIsolated { DevFlags.demoFrames(to: CommandLine.arguments[i + 1], args: CommandLine.arguments) }
-            return
+        // Developer aids for recording the README's GIF: a made-up herdr-core and Herdr app, and
+        // the driver that works a wheel started with `--demo`. See `scripts/demo.sh`.
+        if let i = CommandLine.arguments.firstIndex(of: "--fake-hc") {
+            exit(DemoHerdr.hc(Array(CommandLine.arguments[(i + 1)...])))
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--fake-herdr-app") {
+            exit(DemoHerdr.app(Array(CommandLine.arguments[(i + 1)...])))
+        }
+        if CommandLine.arguments.contains("--demo-drive") { exit(DemoDriver.run()) }
         // Developer aid: draw the app's icon to a PNG.
         if let i = CommandLine.arguments.firstIndex(of: "--icon"), i + 1 < CommandLine.arguments.count {
             MainActor.assumeIsolated { IconView.write(to: CommandLine.arguments[i + 1]) }
@@ -50,8 +54,14 @@ final class App: NSObject, NSApplicationDelegate {
     private var registered: [UInt32] = []
     private var permissionTimer: Timer?
     private var watcher: DispatchSourceFileSystemObject?
+    /// Choices that take the place of the config file, for a demo.
+    private var fixed: Config?
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        if DemoStage.on {
+            startDemo()
+            return
+        }
         // Only one copy should run.
         if let id = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: {
@@ -79,6 +89,20 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     static let showSetup = Notification.Name("AgentWheel.showSetup")
+
+    /// `--demo`: the wheel, opened only by the demo's own shortcut, with nothing read from or
+    /// written to the config file and the log kept in the demo's folder.
+    private func startDemo() {
+        if let dir = DemoHerdr.folder { Log.override = dir.appendingPathComponent("AgentWheel.log") }
+        Log.write("---- \(AppVersion.sentence()) started for a demo ----")
+        NSApp.setActivationPolicy(.accessory)
+        wheel.start()
+        var demo = Config()
+        demo.triggers = [DemoStage.trigger]
+        fixed = demo
+        reload()
+        MainActor.assumeIsolated { DemoStage.start(wheel: wheel) }
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         panel.show()
@@ -113,7 +137,7 @@ final class App: NSObject, NSApplicationDelegate {
 
     /// Read the saved choices and make the triggers match them.
     func reload() {
-        let loaded = Config.load()
+        let loaded = fixed.map { (config: $0, problem: String?.none) } ?? Config.load()
         config = loaded.config
         let usable = config.usable
         problems = (loaded.problem.map { [$0] } ?? []) + usable.problems

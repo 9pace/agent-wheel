@@ -100,5 +100,9 @@ final class WheelController {
         }
     }
 
+    /// Look at the agents once, so the wheel has them the first time it opens. Only a demo does
+    /// this: otherwise nothing is asked of herdr-core between uses.
+    func warm() { agents.fetch(details: .all) { _ in } }
+
     func shutdown() { ring.close() }
 }

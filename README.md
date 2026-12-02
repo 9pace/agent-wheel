@@ -11,10 +11,10 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/wheel-light.gif">
-    <img src="docs/wheel.gif" width="560" alt="A mouse button opens the wheel under the pointer. The aim passes a working agent and stops on one that asks a question, an answer is clicked and sent, and Escape closes the wheel.">
+    <img src="docs/wheel.gif" width="100%" alt="A shortcut opens the wheel under the pointer. The aim passes a working agent and stops on one that asks a question, and an answer is clicked and sent. Another agent finishes and glows until it is opened. Opened again, the wheel shows it as read, and Escape closes the wheel.">
   </picture>
   <br>
-  <sub>Drawn off screen with made-up agents. On your Mac the wheel is clear glass over whatever is behind it.</sub>
+  <sub>Recorded from the app, with made-up agents over a made-up desktop.</sub>
 </p>
 
 Press a mouse button or a shortcut and the wheel opens where the pointer is, one wedge per agent. You see who is working, who has finished and who is waiting on you. Answer a question or jump to an agent, and you are back in what you were doing.
@@ -81,7 +81,7 @@ SIGNING=adhoc ./install.sh --build
 scripts/demo.sh
 ```
 
-`SIGNING=adhoc ./install.sh --build` only builds and signs `dist/AgentWheel.app`, without touching a keychain. `scripts/demo.sh` draws the GIFs (dark and light) and the setup panel in `docs/` again, and needs ffmpeg. The icon is drawn in `Sources/AgentWheel/Icon.swift`; after `swift build`, `.build/debug/AgentWheel --icon Resources/AppIcon.png` makes it again.
+`SIGNING=adhoc ./install.sh --build` only builds and signs `dist/AgentWheel.app`, without touching a keychain. `scripts/demo.sh` records the GIFs (dark and light desktop) from the running app with made-up agents, and draws the setup panel in `docs/` again. It covers your sharpest screen and moves the pointer by itself for about a minute, and needs ffmpeg plus Screen Recording and Accessibility for your terminal. The icon is drawn in `Sources/AgentWheel/Icon.swift`; after `swift build`, `.build/debug/AgentWheel --icon Resources/AppIcon.png` makes it again.
 
 ## Where it comes from
 
