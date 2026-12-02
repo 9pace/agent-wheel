@@ -11,6 +11,11 @@ enum Main {
             print(AppVersion.sentence())
             return
         }
+        // Developer aid: draw the wheel to a PNG with made-up agents.
+        if let i = CommandLine.arguments.firstIndex(of: "--snapshot-ring"), i + 1 < CommandLine.arguments.count {
+            MainActor.assumeIsolated { DevFlags.snapshotRing(to: CommandLine.arguments[i + 1], args: CommandLine.arguments) }
+            return
+        }
         // Developer aid: draw the app's icon to a PNG.
         if let i = CommandLine.arguments.firstIndex(of: "--icon"), i + 1 < CommandLine.arguments.count {
             MainActor.assumeIsolated { IconView.write(to: CommandLine.arguments[i + 1]) }
