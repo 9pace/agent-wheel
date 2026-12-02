@@ -13,8 +13,6 @@
     <source media="(prefers-color-scheme: light)" srcset="docs/wheel-light.gif">
     <img src="docs/wheel.gif" width="100%" alt="A shortcut opens the wheel under the pointer. The aim passes a working agent and stops on one that asks a question, and an answer is clicked and sent. Another agent finishes and glows until it is opened. Opened again, the wheel shows it as read, and Escape closes the wheel.">
   </picture>
-  <br>
-  <sub>Recorded from the app, with made-up agents over a made-up desktop.</sub>
 </p>
 
 Press a mouse button or a shortcut and the wheel opens where the pointer is, one wedge per agent. You see who is working, who has finished and who is waiting on you. Answer a question or jump to an agent, and you are back in what you were doing.
