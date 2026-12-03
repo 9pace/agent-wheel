@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Wheel for all your <a href="https://herdr.dev">Herdr</a> agents
+  Wheel for your <a href="https://herdr.dev">Herdr</a> agents
 </p>
 
 <p align="center">
